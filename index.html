@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xiaomi Mi 11X Pro (haydn) — Custom ROM Flash Guide</title>
+<style>
+:root {
+    --bg-color: #f8fafc;
+    --text-color: #0f172a;
+    --card-bg: rgba(255, 255, 255, 0.7);
+    --primary: #3b82f6;
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --code-bg: #e2e8f0;
+    --warning-bg: rgba(239, 68, 68, 0.1);
+    --warning-border: #ef4444;
+}
+
+[data-theme="dark"] {
+    --bg-color: #0f172a;
+    --text-color: #f8fafc;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --primary: #60a5fa;
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --code-bg: #1e293b;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+    scroll-behavior: smooth;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--text-color);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* --- Premium background (dark theme only; light theme keeps flat bg) --- */
+[data-theme="dark"] body{
+    background:
+        radial-gradient(circle at top left,#3b82f630 0%,transparent 35%),
+        radial-gradient(circle at top right,#8b5cf630 0%,transparent 35%),
+        radial-gradient(circle at bottom,#06b6d430 0%,transparent 40%),
+        #09090b;
+    background-attachment:fixed;
+}
+[data-theme="light"] body{
+    background-color: var(--bg-color);
+}
+
+/* Progress Bar */
+#progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 4px;
+    background: linear-gradient(90deg,#3b82f6,#8b5cf6,#06b6d4);
+    z-index: 1000;
+    transition: width 0.1s ease;
+}
+
+/* --- Glass Navigation (upgraded) --- */
+.glass-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    background: rgba(15,23,42,.65);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    z-index: 999;
+}
+[data-theme="light"] .glass-header{
+    background: rgba(255,255,255,.65);
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+#theme-toggle {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background 0.3s ease;
+}
+#theme-toggle:hover { background: var(--code-bg); }
+
+/* Layout */
+.container {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    gap: 2rem;
+}
+
+/* --- Beautiful Sidebar (upgraded) --- */
+.sidebar {
+    flex: 0 0 250px;
+    position: sticky;
+    top: 5rem;
+    height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 20px;
+    border-radius: 22px;
+    background: rgba(30,41,59,.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.08);
+}
+[data-theme="light"] .sidebar{
+    background: rgba(255,255,255,.55);
+}
+
+.sidebar ul { list-style: none; }
+.sidebar li { margin-bottom: 0.75rem; }
+
+.sidebar a {
+    text-decoration: none;
+    color: var(--text-color);
+    opacity: 0.8;
+    transition: opacity 0.2s, color 0.2s;
+    font-size: 0.95rem;
+    display: block;
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+}
+.sidebar a:hover { opacity: 1; color: var(--primary); }
+
+/* --- Active Menu item (upgraded) --- */
+.sidebar a.active{
+    background: linear-gradient(90deg,#2563eb,#7c3aed);
+    color: white !important;
+    opacity: 1;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(59,130,246,.35);
+}
+
+.content { flex: 1; min-width: 0; }
+
+/* --- Premium Cards (upgraded) --- */
+.card {
+    background: rgba(30,41,59,.65);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow:
+        0 10px 40px rgba(0,0,0,.35),
+        0 0 0 1px rgba(255,255,255,.04);
+    transition: .35s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideUp 0.5s forwards ease-out;
+}
+[data-theme="light"] .card{
+    background: rgba(255,255,255,.7);
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+.card:hover {
+    transform: translateY(-8px);
+    border-color: #3b82f6;
+    box-shadow: 0 20px 60px rgba(59,130,246,.25);
+}
+
+@keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+
+h1, h2, h3 { margin-bottom: 1rem; color: var(--text-color); }
+
+/* --- Hero Title (applied to the main H1) --- */
+#home h1{
+    font-size: 2.6rem;
+    font-weight: 900;
+    background: linear-gradient(90deg,#3b82f6,#06b6d4,#8b5cf6,#ec4899);
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientMove 8s infinite linear;
+}
+@keyframes gradientMove{
+    0%{ background-position: 0% 50%; }
+    100%{ background-position: 300% 50%; }
+}
+
+h2 { font-size: 1.5rem; margin-top: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem; }
+p, li { line-height: 1.6; margin-bottom: 0.75rem; }
+ul, ol { margin-left: 1.5rem; margin-bottom: 1rem; }
+
+.warning-box {
+    background: var(--warning-bg);
+    border-left: 4px solid var(--warning-border);
+    padding: 1rem;
+    border-radius: 0 8px 8px 0;
+    margin: 1.5rem 0;
+}
+
+/* --- Code Block (upgraded) --- */
+.code-block {
+    position: relative;
+    background: #050816;
+    padding: 1rem;
+    border-radius: 20px;
+    border: 1px solid rgba(59,130,246,.3);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    margin: 1rem 0;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+}
+.code-block code{ color:#93c5fd; }
+
+/* --- Premium Buttons (applied to copy + back-to-top) --- */
+.copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: linear-gradient(135deg,#2563eb,#7c3aed);
+    color: #fff;
+    border: none;
+    padding: 0.3rem 0.85rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    box-shadow: 0 6px 20px rgba(59,130,246,.35);
+    transition: .3s;
+}
+.copy-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(59,130,246,.45); }
+
+/* Back to Top */
+#back-to-top {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: linear-gradient(135deg,#2563eb,#7c3aed);
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.4rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform .3s ease;
+    z-index: 1000;
+    box-shadow: 0 10px 35px rgba(59,130,246,.45);
+}
+#back-to-top.visible { opacity: 1; pointer-events: auto; }
+#back-to-top:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(59,130,246,.5); }
+
+/* --- Scrollbar --- */
+::-webkit-scrollbar{ width:10px; }
+::-webkit-scrollbar-track{ background:#111827; }
+::-webkit-scrollbar-thumb{ background:linear-gradient(#3b82f6,#8b5cf6); border-radius:30px; }
+
+/* --- Credits --- */
+.credits-card{
+    text-align: center;
+}
+.credits-list{
+    list-style: none;
+    margin: 1.25rem 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.credit-item{
+    background: rgba(255,255,255,.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    transition: .3s;
+}
+[data-theme="light"] .credit-item{
+    background: rgba(0,0,0,.03);
+}
+.credit-item:hover{
+    transform: translateY(-4px);
+    box-shadow: 0 15px 40px rgba(59,130,246,.25);
+}
+.credit-role{
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    margin-bottom: 0.25rem;
+}
+.credit-name{
+    font-size: 1.15rem;
+    font-weight: 700;
+    background: linear-gradient(90deg,#3b82f6,#8b5cf6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.credit-alias{
+    font-weight: 400;
+    font-size: 0.95rem;
+    opacity: 0.85;
+    -webkit-text-fill-color: var(--text-color);
+    background: none;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .container { flex-direction: column; }
+    .sidebar { position: relative; top: 0; height: auto; max-height: 300px; }
+    #home h1{ font-size: 1.9rem; }
+}
+</style>
+</head>
+<body>
+    <div id="progress-bar"></div>
+
+    <header class="glass-header">
+        <div class="logo">Haydn</div>
+        <nav>
+            <button id="theme-toggle" aria-label="Toggle Theme">
+                <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar">
+            <nav id="toc">
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#requirements">Requirements</a></li>
+                    <li><a href="#step-1">1. Install Drivers</a></li>
+                    <li><a href="#step-2">2. Downloads</a></li>
+                    <li><a href="#step-3">3. Fastboot Mode</a></li>
+                    <li><a href="#step-4">4. Platform Tools</a></li>
+                    <li><a href="#step-5">5. Boot TWRP</a></li>
+                    <li><a href="#step-6">6. Wipe Partitions</a></li>
+                    <li><a href="#step-7">7. Flash ROM</a></li>
+                    <li><a href="#step-8">8. Format Data</a></li>
+                    <li><a href="#step-9">9. Keep TWRP</a></li>
+                    <li><a href="#step-10">10. Reboot</a></li>
+                    <li><a href="#adb-sideload">ADB Sideload</a></li>
+                    <li><a href="#troubleshooting">Troubleshooting</a></li>
+                    <li><a href="#notes">Notes &amp; Disclaimer</a></li>
+                    <li><a href="#credits">Credits</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <section id="home" class="card">
+                <h1>XIAOMI MI 11X PRO (haydn) — CUSTOM ROM FLASH GUIDE</h1>
+                <p>Welcome to the complete installation guide for flashing a custom ROM on your device.</p>
+                <div class="warning-box">
+                    <strong>⚠ WARNING:</strong> BACK UP EVERYTHING FIRST. This process wipes your data partition. Copy photos/files share to cloud storage or your PC before starting.
+                </div>
+            </section>
+
+            <section id="requirements" class="card">
+                <h2>Requirements</h2>
+                <ul class="checkbox-list">
+                    <li>Unlocked bootloader</li>
+                    <li>Windows PC / laptop</li>
+                    <li>Original (or good-quality) USB cable</li>
+                    <li>Platform Tools (ADB &amp; Fastboot)</li>
+                    <li>Xiaomi USB Driver</li>
+                    <li>Google USB Driver (optional)</li>
+                    <li>TWRP Recovery (.img) for haydn</li>
+                    <li>Custom ROM ZIP</li>
+                    <li>GApps (only if the ROM doesn't include them)</li>
+                </ul>
+            </section>
+
+            <section id="step-1" class="card step-section">
+                <h2>STEP 1 — Install Drivers</h2>
+                <p>Install on your PC: Xiaomi USB Driver, Google USB Driver (optional), and Platform Tools (ADB &amp; Fastboot).</p>
+                <p>Restart your PC after installing.</p>
+            </section>
+
+            <section id="step-2" class="card step-section">
+                <h2>STEP 2 — Download Required Files</h2>
+                <p>Download: TWRP Recovery (.img), Custom ROM ZIP, and GApps (if required).</p>
+                <p>Copy the ROM ZIP to your phone or a USB OTG drive before go to fastboot mode.</p>
+            </section>
+
+            <section id="step-3" class="card step-section">
+                <h2>STEP 3 — Boot into Fastboot Mode</h2>
+                <ol>
+                    <li>Power off your phone.</li>
+                    <li>Hold Volume Down + Power together.</li>
+                    <li>Release when the FASTBOOT screen appears.</li>
+                    <li>Connect the phone to your PC.</li>
+                </ol>
+            </section>
+
+            <section id="step-4" class="card step-section">
+                <h2>STEP 4 — Open Platform Tools Terminal</h2>
+                <ol>
+                    <li>Open the platform-tools folder.</li>
+                    <li>Click the address bar.</li>
+                    <li>Type: cmd.</li>
+                    <li>Press Enter — a Command Prompt opens in that folder.</li>
+                </ol>
+                <p>Check the device is detected:</p>
+                <div class="code-block">
+                    <button class="copy-btn" aria-label="Copy code">Copy</button>
+                    <code>fastboot devices</code>
+                </div>
+                <p>If a serial number appears, continue to Step 5.</p>
+            </section>
+
+            <section id="step-5" class="card step-section">
+                <h2>STEP 5 — Boot into TWRP</h2>
+                <p>Place the TWRP .img file inside the platform-tools folder, then run:</p>
+                <div class="code-block">
+                    <button class="copy-btn" aria-label="Copy code">Copy</button>
+                    <code>fastboot boot twrp.img</code>
+                </div>
+                <p>(Replace "twrp.img" with your actual filename if different).</p>
+                <p>Your phone will boot into TWRP Recovery.</p>
+            </section>
+
+            <section id="step-6" class="card step-section">
+                <h2>STEP 6 — Wipe Partitions</h2>
+                <p>In TWRP: Wipe → Advanced Wipe</p>
+                <p>SELECT these:</p>
+                <ul>
+                    <li>Dalvik / ART Cache</li>
+                    <li>Cache</li>
+                    <li>Metadata</li>
+                    <li>Data</li>
+                </ul>
+                <p>DO NOT select:</p>
+                <ul>
+                    <li>Internal Storage</li>
+                    <li>USB OTG</li>
+                </ul>
+                <p>Swipe to begin the wipe.</p>
+            </section>
+
+            <section id="step-7" class="card step-section">
+                <h2>STEP 7 — Flash the Custom ROM</h2>
+                <ol>
+                    <li>Return to the TWRP main menu.</li>
+                    <li>Tap Install.</li>
+                    <li>Select the Custom ROM ZIP.</li>
+                    <li>Swipe to confirm and flash.</li>
+                    <li>Wait until installation completes.</li>
+                </ol>
+                <p>⏱ Takes 5–15 minutes depending on ROM size</p>
+            </section>
+
+            <section id="step-8" class="card step-section">
+                <h2>STEP 8 — Format Data</h2>
+                <ol>
+                    <li>Return to the TWRP main menu.</li>
+                    <li>Tap Wipe.</li>
+                    <li>Tap Format Data.</li>
+                    <li>Type: yes.</li>
+                    <li>Tap the check mark to confirm.</li>
+                </ol>
+                <p>This removes encryption from the old ROM and helps prevent boot issues.</p>
+                <div class="warning-box">
+                    <strong>⚠ WARNING:</strong> This erases everything on internal storage. Confirm your backup before doing this step.
+                </div>
+            </section>
+
+            <section id="step-9" class="card step-section">
+                <h2>STEP 9 — Keep TWRP (If Needed)</h2>
+                <p>Some ROMs replace TWRP with stock recovery after install. If your TWRP has the option:</p>
+                <ol>
+                    <li>Tap Advanced.</li>
+                    <li>Tap "Flash Current TWRP."</li>
+                    <li>Wait for it to finish.</li>
+                </ol>
+                <p>If this option isn't available, you can boot or flash TWRP again after the ROM's first boot.</p>
+            </section>
+
+            <section id="step-10" class="card step-section">
+                <h2>STEP 10 — Reboot</h2>
+                <p>Tap: Reboot → System</p>
+                <p>⏳ First boot can take 5–10 minutes. This is normal — a slow logo animation or blank screen for a while is expected. Don't panic, don't pull the battery.</p>
+            </section>
+
+            <section id="adb-sideload" class="card">
+                <h2>ALTERNATIVE METHOD — ADB SIDELOAD</h2>
+                <p>Use this if the ROM ZIP isn't on your phone or a USB OTG, or Internal Storage isn't accessible in TWRP.</p>
+                <h3>On your phone (TWRP):</h3>
+                <ol>
+                    <li>Go to Advanced.</li>
+                    <li>Tap ADB Sideload.</li>
+                    <li>Swipe to start sideload mode.</li>
+                </ol>
+                <h3>On your PC (in the platform-tools folder):</h3>
+                <div class="code-block">
+                    <button class="copy-btn" aria-label="Copy code">Copy</button>
+                    <code>adb sideload rom.zip</code>
+                </div>
+                <p>Example:</p>
+                <div class="code-block">
+                    <button class="copy-btn" aria-label="Copy code">Copy</button>
+                    <code>adb sideload InfinityX-v3.12-haydn.zip</code>
+                </div>
+                <p>Wait until it reaches 100% and completes without errors.</p>
+                <h3>After the ROM installs:</h3>
+                <ol>
+                    <li>Go to Wipe → Format Data.</li>
+                    <li>Type: yes and confirm.</li>
+                    <li>(If available) Advanced → Flash Current TWRP.</li>
+                    <li>Reboot → System.</li>
+                </ol>
+            </section>
+
+            <section id="troubleshooting" class="card">
+                <h2>IF FASTBOOT DOESN'T DETECT YOUR DEVICE</h2>
+                <div class="code-block">
+                    <button class="copy-btn" aria-label="Copy code">Copy</button>
+                    <code>fastboot devices</code>
+                </div>
+                <p>If nothing shows up, try these in order:</p>
+                <ol>
+                    <li>Reinstall the Xiaomi USB Driver.</li>
+                    <li>Try a different USB cable (preferably original).</li>
+                    <li>Try a different USB port.</li>
+                    <li>Restart your PC completely.</li>
+                    <li>Confirm the phone is actually in Fastboot Mode.</li>
+                    <li>Update Windows USB/system drivers.</li>
+                </ol>
+            </section>
+
+            <section id="notes" class="card">
+                <h2>IMPORTANT NOTES</h2>
+                <ul>
+                    <li>Keep battery above 50% before flashing.</li>
+                    <li>Back up all important data beforehand.</li>
+                    <li>Follow the ROM maintainer's own instructions if they differ from this guide.</li>
+                    <li>Don't flash a different kernel unless the ROM developer specifically recommends it.</li>
+                    <li>First boot after flashing takes 5–10 minutes.</li>
+                    <li>If you hit an error, stop and ask for help before continuing.</li>
+                    <li>Use a stable connection for all downloads.</li>
+                    <li>Keep the phone connected for the entire process.</li>
+                </ul>
+
+                <hr>
+
+                <h2>DISCLAIMER</h2>
+                <p>Provided as-is, for informational purposes only. Flashing a custom ROM voids your warranty and carries a risk of bricking your device. Proceed at your own responsibility.</p>
+                <p>Feel free to forward this guide as-is to anyone who needs it (e.g. in Telegram).</p>
+            </section>
+
+            <section id="credits" class="card credits-card">
+                <h2>CREDITS</h2>
+                <ul class="credits-list">
+                    <li class="credit-item">
+                        <div class="credit-role">Custom ROM &amp; TWRP Recovery</div>
+                        <div class="credit-name">@NeverAlive_0 <span class="credit-alias">(Lucifer)</span></div>
+                    </li>
+                    <li class="credit-item">
+                        <div class="credit-role">Website &amp; Install Guide</div>
+                        <div class="credit-name">@ZorixInfinityX <span class="credit-alias">(Monster)</span></div>
+                    </li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <button id="back-to-top" aria-label="Back to Top">↑</button>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Theme Toggle
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const htmlElement = document.documentElement;
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    htmlElement.setAttribute('data-theme', savedTheme);
+
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = htmlElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        htmlElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+    });
+
+    // 2. Reading Progress Bar
+    const progressBar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        progressBar.style.width = scrolled + '%';
+    });
+
+    // 3. Back to Top Button
+    const backToTopBtn = document.getElementById('back-to-top');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            backToTopBtn.classList.add('visible');
+        } else {
+            backToTopBtn.classList.remove('visible');
+        }
+    });
+    backToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 4. Copy to Clipboard
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    copyButtons.forEach(button => {
+        button.addEventListener('click', async () => {
+            const codeElement = button.nextElementSibling;
+            const textToCopy = codeElement.textContent || codeElement.innerText;
+            try {
+                await navigator.clipboard.writeText(textToCopy);
+                const originalText = button.textContent;
+                button.textContent = 'Copied!';
+                setTimeout(() => { button.textContent = originalText; }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+        });
+    });
+
+    // 5. Sidebar Active Highlight
+    const sections = document.querySelectorAll('section.card');
+    const navLinks = document.querySelectorAll('.sidebar a');
+    const observerOptions = { root: null, rootMargin: '-20% 0px -60% 0px', threshold: 0 };
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === `#${id}`) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+        });
+    }, observerOptions);
+
+    sections.forEach(section => observer.observe(section));
+});
+</script>
+</body>
+</html>
